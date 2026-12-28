@@ -7,6 +7,8 @@
 <meta name="description" content="{{description}}">
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{description}}">
+<meta property="og:image" content="{{root}}assets/{{og_image}}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="{{root}}assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{{root}}assets/style.css">
@@ -14,8 +16,16 @@
 <body>
 <header>
   <a class="lang" href="{{other_url}}" lang="{{other_lang}}" hreflang="{{other_lang}}">{{other_name}}</a>
-  <h1>{{h1}}</h1>
-  <p class="soft">{{lead}}</p>
+  <div class="intro">
+    <div>
+      <h1>{{h1}}</h1>
+      <p class="soft">{{lead}}</p>
+    </div>
+    <picture class="art">
+      <source srcset="{{root}}assets/hero-dark.svg" media="(prefers-color-scheme: dark)">
+      <img src="{{root}}assets/hero-light.svg" width="500" height="300" alt="{{hero_alt}}">
+    </picture>
+  </div>
 </header>
 <main>
   <div id="calc" hidden>
@@ -65,7 +75,7 @@
     <details><summary>{{prior_h}}</summary>{{prior_html}}</details>
   </section>
 </main>
-<footer><p><a href="{{root}}{{pdf}}">{{pdf_label}}</a><a id="repo" hidden>{{repo_label}}</a><a href="{{root}}data/cucu.json">{{data_label}}</a></p><p class="soft small">{{footer}}</p></footer>
+<footer><p><a href="{{root}}{{pdf}}">{{pdf_label}}</a><a id="repo" hidden>{{repo_label}}</a><a href="{{root}}data/cucu.json">{{data_label}}</a></p><p class="soft small">{{footer}} {{art_credit}}</p></footer>
 <script>window.T={{js_strings}}</script>
 <script src="{{root}}assets/data.js"></script>
 <script src="{{root}}assets/app.js"></script>
