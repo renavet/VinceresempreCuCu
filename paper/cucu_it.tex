@@ -1,0 +1,566 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\definecolor{si}{RGB}{205,235,205}
+\definecolor{no}{RGB}{245,210,205}
+\definecolor{last}{RGB}{250,214,130}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{lemma}[teorema]{Lemma}
+\newtheorem{proposizione}[teorema]{Proposizione}
+\newtheorem{corollario}[teorema]{Corollario}
+\theoremstyle{definition}
+\newtheorem{definizione}[teorema]{Definizione}
+\newtheorem{osservazione}[teorema]{Osservazione}
+
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{Quando conviene scambiare la carta a Cucù (Salta Cavallo)}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Studiamo quando, nel gioco del Cucù con carte napoletane, scambiare la propria
+carta riduce il numero atteso di vite perse. Dimostriamo che, se gli altri
+giocatori non scambiano, passare al vicino una qualsiasi carta di valore
+al più $3$ conviene se e solo se le carte coperte in gioco sono al massimo $5$.
+Trattiamo poi lo scambio con il mazzo e la variante con le figure coperte.
+Infine, con una verifica esatta al calcolatore, diamo un equilibrio di Nash
+del gioco in cui possono scambiare tutti, da $2$ a $8$ carte coperte.
+\end{abstract}
+
+\section*{In breve: che cosa fare}
+\addcontentsline{toc}{section}{In breve: che cosa fare}
+
+\textbf{Prima di tutto} conta le carte ancora coperte, compresa la tua. Chi ha
+girato un re o un cavallo non conta. Poi leggi la prima riga che descrive la tua
+situazione.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{p{8.2cm}l}
+\toprule
+\textbf{Che cosa è successo} & \textbf{Che cosa fai}\\
+\midrule
+Ti hanno preso la carta e te ne hanno data una \textbf{più alta}
+  & \cellcolor{no}\textbf{Tieni}: sei salvo\\
+Ti hanno preso la carta e te ne hanno data una \textbf{più bassa o uguale}
+  & \cellcolor{si}\textbf{Scambia}\\
+Qualcuno ha scambiato, ma non con te
+  & \cellcolor{si}\textbf{Scambia solo con 1 o 2}\\
+  & \cellcolor{si}(con 8 coperte, quasi sempre solo con 1)\\
+Nessuno ha ancora scambiato
+  & Guarda la tabella qui sotto\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip
+\noindent\textbf{Se nessuno ha ancora scambiato}, scambia quando la tua carta è
+\emph{uguale o più bassa} del numero indicato. Se è più alta, tieni. ``Scambiare'',
+per l'ultimo, vuol dire pescare dal mazzo.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{ccccccccc}
+\toprule
+\textbf{Carte coperte} & \multicolumn{8}{c}{\textbf{Quando parli}}\\
+ & $1^\circ$ & $2^\circ$ & $3^\circ$ & $4^\circ$ & $5^\circ$ & $6^\circ$ & $7^\circ$ & $8^\circ$\\
+\midrule
+\tabinput{generated/thresholds_color}\bottomrule
+\end{tabular}
+
+\smallskip
+{\small Le caselle gialle indicano l'ultimo giocatore, che pesca dal mazzo.}
+\end{center}
+
+\noindent\textbf{Esempio.} Ci sono 4 carte coperte, parli per secondo, il primo non
+ha scambiato e hai un 4: la tabella dice 4, quindi scambi. Con un 5 avresti tenuto.
+
+\medskip
+\noindent\textbf{Se vuoi ricordare una cosa sola:} con 1, 2 o 3 scambia, dal 6 in
+su tieni. Il 4 e il 5 si scambiano
+quando siete in pochi o quando parli tra gli ultimi. In 8 il 3 si tiene, se parli per
+primo o per secondo.
+
+\medskip
+\noindent{\small Questi consigli valgono quando tutti giocano bene e vengono dalla
+verifica al calcolatore della Sezione~\ref{sec:num}. I teoremi delle sezioni precedenti
+riguardano il caso più semplice in cui gli altri non scambiano, perciò le loro
+soglie sono un po' diverse.}
+
+\newpage
+\section{Regole e modello}
+
+Il mazzo ha $40$ carte: quattro per ciascun valore da $1$ a $10$. Chiamiamo
+\emph{figure} i cavalli ($9$) e i re ($10$), e \emph{normali} le $32$ carte di
+valore da $1$ a $8$. Ogni giocatore riceve una carta. Il gioco è
+già stato studiato con altre ipotesi in \cite{cuckoo}. Qui adottiamo queste.
+
+\begin{enumerate}
+  \item[(H1)] Chi riceve una figura la gira subito. Le figure non si possono
+    scambiare e chi vuole scambiare le salta, rivolgendosi al primo giocatore
+    successivo con la carta coperta.
+  \item[(H2)] A fine giro perde una vita chi ha la carta di valore minimo; in
+    caso di parità la perdono tutti quelli che hanno il minimo.
+  \item[(H3)] Dopo la nostra decisione nessun altro scambia, e nessuno ha
+    scambiato prima di noi.
+\end{enumerate}
+
+Sia $s\ge 2$ il numero di carte coperte, compresa la nostra. Chi ha una figura
+ha una carta più alta di ogni carta coperta, quindi non è mai il minimo e si può
+ignorare. Inoltre, fissate le posizioni occupate dalle figure, le $32$ carte
+normali sono distribuite in modo uniforme tra le posizioni restanti (giocatori
+con carta coperta e mazzo).
+
+Sia $c\in\{1,\dots,8\}$ il valore della nostra carta. Le carte normali che non
+vediamo sono allora $31$: tre di valore $c$ e quattro per ogni altro valore.
+
+\begin{definizione}[Guadagno]
+Sia $X_{T}$ (rispettivamente $X_{S}$) il numero di vite, $0$ oppure $1$, che
+perdiamo nel giro se teniamo (rispettivamente scambiamo) la carta. Il
+\emph{guadagno} dello scambio è
+\[
+  V=\E[X_{T}]-\E[X_{S}]
+   =\Prob(\text{perdo se tengo})-\Prob(\text{perdo se scambio}).
+\]
+Scambiare ha valore atteso positivo se e solo se $V>0$.
+\end{definizione}
+
+Usiamo la convenzione $\binom{a}{b}=0$ se $b>a\ge 0$. Ricorriamo più volte a
+questo fatto elementare: se da $30$ carte, $\ell$ delle quali \emph{basse}, se ne
+estraggono $m$ senza reinserimento, la probabilità che nessuna sia bassa è
+\begin{equation}\label{eq:iper}
+  \binom{30-\ell}{m}\Big/\binom{30}{m}.
+\end{equation}
+
+\section{Scambio con il vicino}
+
+Sia $Y$ la carta del primo giocatore coperto dopo di noi e siano
+$Z_1,\dots,Z_m$, con $m=s-2$, le carte degli altri giocatori coperti.
+
+\begin{teorema}[Formula del guadagno]\label{th:formula}
+Sotto (H1)--(H3), per $c\in\{1,\dots,8\}$ e $0\le m\le 30$,
+\begin{equation}\label{eq:V}
+  V_c(m)=\frac{4}{31\binom{30}{m}}
+  \left[(8-c)\binom{34-4c}{m}-\sum_{y=1}^{c-1}\binom{34-4y}{m}\right].
+\end{equation}
+\end{teorema}
+
+\begin{proof}
+Condizioniamo al valore $Y=y$. La carta del vicino è uniforme sulle $31$ carte
+non viste, quindi $\Prob(Y=y)=4/31$ se $y\ne c$ e $\Prob(Y=c)=3/31$. Dato $Y=y$,
+le carte $Z_1,\dots,Z_m$ sono un'estrazione uniforme senza reinserimento dalle
+$30$ carte rimaste.
+
+\medskip\noindent\textbf{Caso 1: $y=c$.}
+Dopo lo scambio i valori in mano a ciascuno sono gli stessi. Le due
+probabilità di perdere coincidono e il contributo a $V$ è nullo.
+
+\medskip\noindent\textbf{Caso 2: $y>c$.}
+\emph{Se scambiamo}, noi abbiamo $y$ e il vicino ha $c<y$: non siamo il minimo e
+non perdiamo mai. \emph{Se teniamo}, il vicino ha $y>c$, dunque perdiamo se e
+solo se nessuna $Z_j$ è minore di $c$. Le carte di valore minore di $c$ sono
+$4(c-1)$ e sono tutte tra le $30$ rimaste, perché né la nostra carta né quella
+del vicino è minore di $c$. Per \eqref{eq:iper} la differenza tra le due
+probabilità di perdere vale
+\[
+  \binom{30-4(c-1)}{m}\Big/\binom{30}{m}
+  =\binom{34-4c}{m}\Big/\binom{30}{m}.
+\]
+I valori $y$ con $c<y\le 8$ sono $8-c$, ciascuno con probabilità $4/31$.
+
+\medskip\noindent\textbf{Caso 3: $y<c$.}
+\emph{Se teniamo}, il vicino ha $y<c$ e non perdiamo mai. \emph{Se scambiamo},
+noi abbiamo $y$ e il vicino ha $c>y$, dunque perdiamo se e solo se nessuna $Z_j$
+è minore di $y$. Le carte di valore minore di $y$ sono $4(y-1)$, tutte tra le
+$30$ rimaste. La differenza vale quindi
+\[
+  -\binom{30-4(y-1)}{m}\Big/\binom{30}{m}
+  =-\binom{34-4y}{m}\Big/\binom{30}{m}.
+\]
+
+\medskip
+Per la formula della probabilità totale, sommando i contributi pesati con
+$\Prob(Y=y)$ si ottiene \eqref{eq:V}.
+\end{proof}
+
+\subsection{Le soglie}
+
+\begin{lemma}[Monotonia]\label{lem:mono}
+Siano $a>b\ge 0$ interi. La funzione $m\mapsto \binom{a}{m}/\binom{b}{m}$ è
+strettamente crescente per $0\le m\le b$.
+\end{lemma}
+
+\begin{proof}
+Poiché $\binom{a}{m+1}=\binom{a}{m}\frac{a-m}{m+1}$, e lo stesso vale per $b$,
+per $0\le m<b$ il rapporto tra due valori consecutivi della funzione è
+\[
+  \frac{\binom{a}{m+1}/\binom{b}{m+1}}{\binom{a}{m}/\binom{b}{m}}
+  =\frac{a-m}{b-m}>1. \qedhere
+\]
+\end{proof}
+
+Per $c\ge 2$ e $0\le m\le 34-4c$ poniamo
+\[
+  S_c(m)=\sum_{y=1}^{c-1}\binom{34-4y}{m}\Big/\binom{34-4c}{m}.
+\]
+
+\begin{lemma}\label{lem:criterio}
+Sia $c\ge 2$. Se $m\le 34-4c$, allora $V_c(m)>0$ se e solo se $S_c(m)<8-c$. Se
+$34-4c<m\le 30$, allora $V_c(m)<0$. Inoltre, se $V_c(m_0)\le 0$, allora
+$V_c(m)<0$ per ogni $m$ con $m_0<m\le 30$.
+\end{lemma}
+
+\begin{proof}
+Nel primo caso $\binom{34-4c}{m}>0$ e basta dividere per questo numero la
+parentesi quadra di \eqref{eq:V}. Nel secondo caso $\binom{34-4c}{m}=0$, mentre
+il termine con $y=1$ della somma è $\binom{30}{m}>0$: la parentesi è negativa.
+Infine, per il Lemma~\ref{lem:mono} ogni addendo di $S_c$ è strettamente
+crescente in $m$, quindi lo è $S_c$: se $S_c(m_0)\ge 8-c$, allora
+$S_c(m)>8-c$ per $m_0<m\le 34-4c$. Per gli $m$ maggiori vale il secondo caso.
+\end{proof}
+
+\begin{teorema}[Soglie]\label{th:soglie}
+Sotto (H1)--(H3), con $2\le s\le 32$ carte coperte, passare al vicino la carta
+$c$ ha guadagno $V>0$ esattamente nei casi seguenti:
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+$c$ & $V>0$ se e solo se\\
+\midrule
+$1$ & sempre\\
+$2$ & $s\le 12$\\
+$3$ & $s\le 5$\\
+$4$ & $s=2$\\
+$5,6,7,8$ & mai\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{teorema}
+
+\begin{proof}
+Ricordiamo che $m=s-2$.
+
+\smallskip\noindent\textbf{$c=1$.} La somma in \eqref{eq:V} è vuota e
+$\binom{34-4}{m}=\binom{30}{m}$, quindi $V_1(m)=\frac{4\cdot 7}{31}=\frac{28}{31}>0$
+per ogni $m$.
+
+\smallskip\noindent\textbf{$c=2$.} Serve $S_2(m)<6$. Semplificando i fattoriali,
+\[
+  S_2(m)=\frac{\binom{30}{m}}{\binom{26}{m}}
+  =\frac{30\cdot 29\cdot 28\cdot 27}{(30-m)(29-m)(28-m)(27-m)}.
+\]
+Il numeratore è $657720$. Risulta
+\[
+  S_2(10)=\frac{657720}{116280}\approx 5{,}66<6,\qquad
+  S_2(11)=\frac{657720}{93024}\approx 7{,}07>6.
+\]
+Per il Lemma~\ref{lem:criterio} si ha $V>0$ se e solo se $m\le 10$, cioè $s\le 12$.
+
+\smallskip\noindent\textbf{$c=3$.} Serve $S_3(m)<5$, dove
+$S_3(m)=\bigl[\binom{30}{m}+\binom{26}{m}\bigr]/\binom{22}{m}$. Risulta
+\[
+  S_3(3)=\frac{4060+2600}{1540}=\frac{6660}{1540}\approx 4{,}32<5,\qquad
+  S_3(4)=\frac{27405+14950}{7315}=\frac{42355}{7315}\approx 5{,}79>5.
+\]
+Dunque $V>0$ se e solo se $m\le 3$, cioè $s\le 5$.
+
+\smallskip\noindent\textbf{$c=4$.} Serve $S_4(m)<4$. Risulta $S_4(0)=3<4$ e
+$S_4(1)=\frac{30+26+22}{18}=\frac{78}{18}\approx 4{,}33>4$. Dunque $V>0$ solo per
+$m=0$, cioè $s=2$.
+
+\smallskip\noindent\textbf{$c\ge 5$.} Ciascuno dei $c-1$ addendi di $S_c(m)$ è
+almeno $1$, perché $34-4y>34-4c$. Quindi $S_c(m)\ge c-1\ge 4>3\ge 8-c$ quando
+$m\le 34-4c$. Per gli altri $m$ si applica il secondo caso del
+Lemma~\ref{lem:criterio}. In ogni caso $V<0$.
+\end{proof}
+
+\begin{corollario}\label{cor:tre}
+Scambiare con il vicino ha valore atteso positivo per \emph{ogni} carta
+$c\le 3$ se e solo se le carte coperte, compresa la propria, sono al massimo $5$.
+\end{corollario}
+
+\begin{proof}
+Per il Teorema~\ref{th:soglie} le tre condizioni per $c=1,2,3$ sono
+rispettivamente: nessuna, $s\le 12$ e $s\le 5$. Valgono insieme se e solo se
+$s\le 5$.
+\end{proof}
+
+\begin{osservazione}
+L'enunciato ``con una carta $\le 3$ conviene sempre scambiare'' è quindi falso
+senza un limite su $s$. L'idea è questa: con molti avversari è probabile che
+qualcuno abbia un $1$ o un $2$. Il nostro $3$ è allora quasi al sicuro, e
+scambiarlo aggiunge soltanto il rischio di ricevere proprio quella carta.
+\end{osservazione}
+
+I valori di $V$ in punti percentuali, ottenuti da \eqref{eq:V}, sono:
+\begin{center}
+\begin{tabular}{crrrrr}
+\toprule
+$c$ & $s=2$ & $s=3$ & $s=4$ & $s=5$ & $s=6$\\
+\midrule
+\tabinput{generated/neighbour_it}\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Scambio con il mazzo}
+
+Supponiamo ora di essere l'ultimo giocatore coperto, con $k=s-1\ge 1$ avversari
+coperti che non hanno scambiato. Possiamo scartare la nostra carta e pescarne
+una dal mazzo. Aggiungiamo un'ipotesi.
+\begin{enumerate}
+  \item[(H4)] Se si pesca una figura, lo scambio fallisce e si tiene la propria
+  carta.
+\end{enumerate}
+
+Sia $M=\min(Z_1,\dots,Z_k)$ il minimo degli avversari. Nel mazzo ci sono
+$N=31-k$ carte normali e un certo numero $F$ di figure. Sia $\rho=N/(N+F)$ la
+probabilità di pescare una carta normale; supponiamo $N\ge 1$, così che $\rho>0$.
+
+\begin{proposizione}\label{prop:mazzo}
+Sia $Y$ il valore della carta pescata, condizionato al fatto che sia normale.
+Allora
+\begin{equation}\label{eq:dec}
+  V=\rho\,\bigl[\Prob(c\le M<Y)-\Prob(Y\le M<c)\bigr].
+\end{equation}
+\end{proposizione}
+
+\begin{proof}
+Se peschiamo una figura non cambia nulla e il contributo è $0$. Altrimenti, se
+teniamo perdiamo quando $M\ge c$; se scambiamo perdiamo quando $M\ge Y$, perché
+la carta $c$ finisce fuori gioco. La differenza tra le due funzioni indicatrici è
+\[
+  \mathbf 1_{\{M\ge c\}}-\mathbf 1_{\{M\ge Y\}}
+  =\mathbf 1_{\{c\le M<Y\}}-\mathbf 1_{\{Y\le M<c\}},
+\]
+come si verifica nei quattro casi possibili (entrambe vere, entrambe false, vera
+solo la prima, vera solo la seconda). Si conclude passando al valore atteso.
+\end{proof}
+
+La differenza rispetto allo scambio con il vicino è che qui la carta $c$ esce dal
+gioco. Pescare una carta più alta di $c$ perciò non basta: deve essere più alta
+anche di $M$.
+
+\begin{teorema}[Formula per il mazzo]\label{th:mazzo}
+Sotto (H1)--(H4),
+\begin{equation}\label{eq:mazzo}
+\begin{split}
+  V=\frac{4\rho}{31\binom{30}{k}}\Biggl[
+  &\sum_{y=c+1}^{8}\left(\binom{34-4c}{k}-\binom{35-4y}{k}\right)\\
+  &-\sum_{y=1}^{c-1}\left(\binom{34-4y}{k}-\binom{35-4c}{k}\right)\Biggr].
+\end{split}
+\end{equation}
+\end{teorema}
+
+\begin{proof}
+Condizionatamente al pescare una carta normale, $Y$ è uniforme sulle $31$ carte
+non viste. Dato $Y=y$, le $Z_j$ sono $k$ carte estratte dalle $30$ rimaste. Se
+$y=c$ entrambi gli eventi in \eqref{eq:dec} sono vuoti.
+
+\medskip\noindent\textbf{Caso $y>c$.} Conta solo il primo evento, e
+$\Prob(c\le M<y)=\Prob(M\ge c)-\Prob(M\ge y)$. Tra le $30$ carte rimaste:
+\begin{itemize}
+  \item quelle minori di $c$ sono $4(c-1)$, quindi
+    $\Prob(M\ge c)=\binom{34-4c}{k}/\binom{30}{k}$;
+  \item quelle minori di $y$ sono $4(y-1)-1$, perché una di esse è la nostra
+    carta $c$. Quindi $\Prob(M\ge y)=\binom{30-4(y-1)+1}{k}/\binom{30}{k}
+    =\binom{35-4y}{k}/\binom{30}{k}$.
+\end{itemize}
+
+\medskip\noindent\textbf{Caso $y<c$.} Conta solo il secondo evento, e
+$\Prob(y\le M<c)=\Prob(M\ge y)-\Prob(M\ge c)$. Tra le $30$ carte rimaste:
+\begin{itemize}
+  \item quelle minori di $y$ sono $4(y-1)$, quindi
+    $\Prob(M\ge y)=\binom{34-4y}{k}/\binom{30}{k}$;
+  \item quelle minori di $c$ sono $4(c-1)-1$, perché una di esse è la carta
+    pescata $y$. Quindi $\Prob(M\ge c)=\binom{35-4c}{k}/\binom{30}{k}$.
+\end{itemize}
+
+Ogni valore $y\ne c$ ha probabilità $4/31$: sommando si ottiene
+\eqref{eq:mazzo}.
+\end{proof}
+
+Il segno di $V$ non dipende da $\rho$, quindi nemmeno da quante figure restano nel
+mazzo.
+
+\begin{corollario}\label{cor:mazzo}
+Sotto (H1)--(H4), per $1\le k\le 9$ pescare ha guadagno $V>0$ se e solo se
+\[
+  c\le 4 \ \text{ per } k=1,\qquad
+  c\le 3 \ \text{ per } 2\le k\le 4,\qquad
+  c\le 2 \ \text{ per } 5\le k\le 9.
+\]
+\end{corollario}
+
+\begin{proof}
+I casi sono in numero finito e il segno è quello della parentesi quadra di
+\eqref{eq:mazzo}, che è un numero intero: basta calcolarla per $1\le c\le 8$ e
+$1\le k\le 9$. La tabella riporta $V/\rho$ in punti percentuali.
+\begin{center}
+\small
+\begin{tabular}{crrrrrrrrr}
+\toprule
+$c$ & $k=1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$\\
+\midrule
+\tabinput{generated/deck_it}\bottomrule
+\end{tabular}
+\end{center}
+Il segno di ogni valore è quello indicato nell'enunciato.
+\end{proof}
+
+\section{Variante con le figure coperte}
+
+Consideriamo la versione in cui le figure restano coperte: il re blocca lo
+scambio, mentre il cavallo si scambia come una carta qualsiasi. Valgono ancora
+(H2) e (H3). Siano $n\ge 2$ i giocatori, $m=n-2$ e $c\in\{1,\dots,9\}$.
+
+\begin{teorema}\label{th:variante}
+In questa variante, per $0\le m\le 38$,
+\[
+  V_c(m)=\frac{4}{39\binom{38}{m}}
+  \left[(9-c)\binom{42-4c}{m}-\sum_{y=1}^{c-1}\binom{42-4y}{m}\right].
+\]
+Il guadagno è positivo sempre per $c=1$, se e solo se $n\le 16$ per $c=2$, se e
+solo se $n\le 7$ per $c=3$, se e solo se $n\le 3$ per $c=4$, e mai per $c\ge 5$.
+\end{teorema}
+
+\begin{proof}
+La carta $Y$ del vicino è uniforme sulle $39$ carte non viste e le altre $m$
+carte sono estratte dalle $38$ rimaste. Se $Y=10$ lo scambio è bloccato, se
+$Y=c$ i valori non cambiano: in entrambi i casi il contributo è nullo. Se
+$c<Y\le 9$ (sono $9-c$ valori) o $Y<c$ si ripetono i Casi 2 e 3 del
+Teorema~\ref{th:formula} con $38$ al posto di $30$: si ottengono
+$\binom{38-4(c-1)}{m}=\binom{42-4c}{m}$ e $\binom{38-4(y-1)}{m}=\binom{42-4y}{m}$.
+
+Per le soglie, come nel Lemma~\ref{lem:criterio}, per $c\ge2$ e $m\le 42-4c$ si
+ha $V>0$ se e solo se
+$\widetilde S_c(m)=\sum_{y<c}\binom{42-4y}{m}/\binom{42-4c}{m}<9-c$, con
+$\widetilde S_c$ strettamente crescente; per $m>42-4c$ si ha $V<0$.
+\begin{itemize}
+  \item $c=1$: la somma è vuota e $V=32/39>0$.
+  \item $c=2$: serve $\widetilde S_2(m)<7$, con
+    $\widetilde S_2(m)=\frac{38\cdot37\cdot36\cdot35}{(38-m)(37-m)(36-m)(35-m)}$.
+    Si ha $\widetilde S_2(14)=\frac{1771560}{255024}\approx 6{,}95<7$ e
+    $\widetilde S_2(15)=\frac{1771560}{212520}\approx 8{,}34>7$. Quindi $m\le 14$,
+    cioè $n\le 16$.
+  \item $c=3$: serve $\widetilde S_3(m)<6$. Si ha
+    $\widetilde S_3(5)=\frac{501942+278256}{142506}\approx 5{,}47<6$ e
+    $\widetilde S_3(6)=\frac{2760681+1344904}{593775}\approx 6{,}91>6$. Quindi
+    $m\le 5$, cioè $n\le 7$.
+  \item $c=4$: serve $\widetilde S_4(m)<5$. Si ha
+    $\widetilde S_4(1)=\frac{38+34+30}{26}\approx 3{,}92<5$ e
+    $\widetilde S_4(2)=\frac{703+561+435}{325}\approx 5{,}23>5$. Quindi $m\le 1$,
+    cioè $n\le 3$.
+  \item $c\ge 5$: $\widetilde S_c(m)\ge c-1\ge 4\ge 9-c$, quindi $V\le 0$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Se anche gli altri scambiano}\label{sec:num}
+
+Togliamo l'ipotesi (H3): ogni giocatore, nel suo turno, può scambiare. Manteniamo (H1),
+(H2) e (H4). Ora la scelta di uno dipende da quelle degli altri e serve la teoria dei
+giochi.
+
+\paragraph{Il gioco.} I giocatori coperti $1,\dots,s$ parlano in ordine; $F$ è il numero di
+figure rimaste nel mazzo. Quando parla, un giocatore conosce la carta che ha in mano, chi ha già
+scambiato e, se il giocatore precedente ha scambiato con lui, la carta che gli ha ceduto.
+Una \emph{strategia} assegna a ogni situazione di questo tipo la scelta tra tenere e
+scambiare. Ciascuno vuole rendere minima la propria probabilità di perdere una vita nel giro. Un profilo di
+strategie è un \emph{equilibrio di Nash} se nessuno può abbassare la propria probabilità
+di perdere cambiando soltanto la propria strategia.
+
+\begin{proposizione}\label{prop:salvo}
+Se il giocatore precedente ci ha dato una carta più alta di quella che ha preso, tenendola non
+perdiamo mai la vita.
+\end{proposizione}
+\begin{proof}
+Il giocatore precedente ha già parlato, quindi la sua carta non cambia più ed è minore della
+nostra. Se teniamo, la nostra carta non è il minimo.
+\end{proof}
+
+\begin{teorema}[Verificato al calcolatore]\label{th:eq}
+Per ogni $s\in\{3,\dots,8\}$ e $F\in\{4,\dots,8\}$ esiste un equilibrio di Nash in cui
+ognuno sceglie senza ricorrere al caso. In questo equilibrio:
+\begin{itemize}
+\item se nessuno ha ancora scambiato, si scambia con una carta minore o uguale alla soglia
+della tabella (valori per $F=8$);
+\item chi ha ricevuto una carta minore o uguale a quella ceduta scambia, chi ne ha ricevuta
+una maggiore tiene.
+\end{itemize}
+\begin{center}
+\begin{tabular}{ccccccccc}
+\toprule
+$s$ & $1^\circ$ & $2^\circ$ & $3^\circ$ & $4^\circ$ & $5^\circ$ & $6^\circ$ & $7^\circ$ & $8^\circ$\\
+\midrule
+\tabinput{generated/thresholds}\bottomrule
+\end{tabular}
+\end{center}
+La riga $s=2$ si riferisce al caso misto descritto più avanti. Le soglie sono le stesse per tutti gli $F$ considerati, tranne che per $s=8$ e $F\le5$,
+dove il $2^\circ$ giocatore sale a $3$ e il $7^\circ$ a $4$.
+\end{teorema}
+
+\begin{proof}[Verifica]
+Fissate le strategie, la probabilità di perdere di ciascuno è una somma finita su tutte
+le distribuzioni ordinate delle $s$ carte coperte (al più $8^s$ sequenze di valori, ciascuna
+contata con la sua molteplicità) e su tutte le carte pescabili dal mazzo. Moltiplicando per
+il numero di casi, ogni somma è un numero \emph{intero}. Per ogni giocatore e per ogni
+situazione che si presenta con probabilità positiva, il programma calcola i due interi
+corrispondenti a tenere e scambiare, con le strategie degli altri fissate. In tutti i casi la scelta
+indicata ha il valore minore o uguale. Poiché ogni giocatore parla una volta sola, nessuna
+deviazione, nemmeno in più situazioni insieme, può quindi abbassare la sua probabilità di
+perdere: il guadagno di chi devia è esattamente $0$. Il codice è in
+\texttt{src/cucu/equilibrium.py}.
+\end{proof}
+
+\paragraph{Come si trova.} Si parte da una soglia qualsiasi e si sostituisce a turno la
+strategia di ogni giocatore con la sua risposta migliore, finché nessuno cambia più. La
+verifica non dipende da come il profilo è stato trovato.
+
+\paragraph{Due carte coperte.} Per $s=2$ il procedimento non si ferma: ogni scelta fissa
+può essere sfruttata dall'altro. Per $F=8$ c'è un equilibrio in cui il primo scambia con
+$1$--$4$ e con il $5$ scambia con probabilità $\frac9{19}$; il secondo, se il primo ha
+tenuto, pesca con $1$--$5$ e con il $6$ pesca con probabilità $\frac1{16}$. Con il $5$ e con
+il $6$ le due scelte sono esattamente alla pari, e anche qui il guadagno di chi devia è $0$.
+
+\paragraph{Se qualcun altro ha già scambiato.} Chi parla dopo uno scambio che non lo ha
+coinvolto scambia quasi sempre solo con $1$ o $2$. Fanno eccezione i casi con due catene di
+scambi separate, che compaiono da $s=5$, e quasi tutti i casi con $s=8$: lì si scambia
+solo con $1$.
+
+\paragraph{Probabilità di perdere.} In punti percentuali, all'equilibrio e con $F=8$:
+\begin{center}\small
+\begin{tabular}{crrrrrrrr}
+\toprule
+$s$ & $1^\circ$ & $2^\circ$ & $3^\circ$ & $4^\circ$ & $5^\circ$ & $6^\circ$ & $7^\circ$ & $8^\circ$\\
+\midrule
+\tabinput{generated/loss_it}\bottomrule
+\end{tabular}
+\end{center}
+Chi parla per ultimo rischia di più, perché gli arrivano le carte basse degli altri. Una
+simulazione indipendente, che mescola e distribuisce le carte, conferma questi valori per
+$s$ da $3$ a $6$.
+
+\paragraph{Limiti.} Non è dimostrato che l'equilibrio sia unico, anche se partendo da
+soglie diverse si arriva allo stesso nei casi provati. Contro chi gioca male possono
+esistere strategie migliori. Si considera un giro alla volta, senza tener conto delle vite rimaste. Le
+situazioni che nell'equilibrio non si presentano mai non sono state ottimizzate.
+
+\begin{thebibliography}{9}
+\bibitem{cuckoo} \emph{Optimal Decision Strategies for the Generalized Cuckoo Card Game},
+preprint, TechRxiv, \href{https://www.techrxiv.org/doi/10.36227/techrxiv.21938495}{doi:10.36227/techrxiv.21938495}.
+\end{thebibliography}
+
+\end{document}

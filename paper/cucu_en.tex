@@ -1,0 +1,539 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\definecolor{si}{RGB}{205,235,205}
+\definecolor{no}{RGB}{245,210,205}
+\definecolor{last}{RGB}{250,214,130}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{When to swap your card in Cucù (Salta Cavallo)}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Cucù is a traditional Italian card game in which each player holds a single card and the
+lowest card loses a life. We study when swapping your card lowers the expected number of
+lives lost. We prove that, if the other players do not swap, passing any card of value at
+most $3$ to your neighbour is right if and only if at most $5$ cards are face down. We then
+treat the swap with the deck and the variant with hidden figures. Finally, using an exact
+computer check, we give a Nash equilibrium of the game in which everybody may swap, for $2$
+to $8$ face-down cards.
+\end{abstract}
+
+\section*{In short: what to do}
+\addcontentsline{toc}{section}{In short: what to do}
+
+\textbf{First} count the cards that are still face down, including yours. Players who
+turned up a king or a knight do not count. Then read the first line that matches your
+situation.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{p{8.3cm}l}
+\toprule
+\textbf{What happened} & \textbf{What to do}\\
+\midrule
+Your card was taken and you were handed a \textbf{higher} one
+  & \cellcolor{no}\textbf{Keep}: you are safe\\
+Your card was taken and you were handed a \textbf{lower or equal} one
+  & \cellcolor{si}\textbf{Swap}\\
+Someone swapped, but not with you
+  & \cellcolor{si}\textbf{Swap only a 1 or a 2}\\
+  & \cellcolor{si}(with 8 face down, almost always only a 1)\\
+Nobody has swapped yet
+  & Use the table below\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip
+\noindent\textbf{If nobody has swapped yet}, swap when your card is \emph{equal to or lower
+than} the number shown. If it is higher, keep it. For the last player, ``swapping'' means
+drawing from the deck.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{ccccccccc}
+\toprule
+\textbf{Cards face down} & \multicolumn{8}{c}{\textbf{Your turn to act}}\\
+ & 1st & 2nd & 3rd & 4th & 5th & 6th & 7th & 8th\\
+\midrule
+\tabinput{generated/thresholds_color}\bottomrule
+\end{tabular}
+
+\smallskip
+{\small Yellow cells mark the last player, who draws from the deck.}
+\end{center}
+
+\noindent\textbf{Example.} Four cards are face down, you act second, the first player did not
+swap and you hold a 4. The table says 4, so you swap. With a 5 you would have kept it.
+
+\medskip
+\noindent\textbf{If you remember only one thing:} swap a 1, 2 or 3, and keep a 6 or higher.
+Swap a 4 or a 5 when few players are left or when you act among the last. With 8 cards face
+down, keep a 3 if you act first or second.
+
+\medskip
+\noindent{\small This advice holds when everybody plays well and comes from the computer
+check in Section~\ref{sec:num}. The theorems in the earlier sections cover the simpler case
+in which the others do not swap, so their thresholds are slightly different.}
+
+\newpage
+\section{Rules and model}
+
+The deck has $40$ cards: four of each value from $1$ to $10$. We call the knights ($9$) and
+kings ($10$) \emph{figures}, and the $32$ cards of value $1$ to $8$ \emph{normal}. Each
+player is dealt one card. The game has already been studied under other assumptions in
+\cite{cuckoo}. Here we assume the following.
+
+\begin{enumerate}
+  \item[(H1)] Whoever is dealt a figure turns it up at once. Figures cannot be swapped, and
+    a player who wants to swap skips them and turns to the next player whose card is face
+    down.
+  \item[(H2)] At the end of the round the player with the lowest card loses a life. In case
+    of a tie, everyone holding the lowest value loses one.
+  \item[(H3)] Nobody swaps after our decision, and nobody has swapped before it.
+\end{enumerate}
+
+Let $s\ge 2$ be the number of face-down cards, including ours. A figure is higher than every
+face-down card, so its holder never has the minimum and can be ignored. Moreover, given the
+positions of the figures, the $32$ normal cards are uniformly distributed among the remaining
+positions (players with a face-down card and the deck).
+
+Let $c\in\{1,\dots,8\}$ be the value of our card. The normal cards we cannot see are then
+$31$: three of value $c$ and four of every other value.
+
+\begin{definition}[Gain]
+Let $X_{K}$ (respectively $X_{S}$) be the number of lives, $0$ or $1$, that we lose in the
+round if we keep (respectively swap) the card. The \emph{gain} from swapping is
+\[
+  V=\E[X_{K}]-\E[X_{S}]
+   =\Prob(\text{I lose if I keep})-\Prob(\text{I lose if I swap}).
+\]
+Swapping has positive expected value if and only if $V>0$.
+\end{definition}
+
+We use the convention $\binom{a}{b}=0$ when $b>a\ge 0$, and repeatedly the following
+elementary fact: if $m$ cards are drawn without replacement from $30$ cards, $\ell$ of which
+are \emph{low}, the probability that none is low is
+\begin{equation}\label{eq:hyper}
+  \binom{30-\ell}{m}\Big/\binom{30}{m}.
+\end{equation}
+
+\section{Swapping with your neighbour}
+
+Let $Y$ be the card of the next face-down player, and let $Z_1,\dots,Z_m$, with $m=s-2$, be
+the cards of the other face-down players.
+
+\begin{theorem}[Gain formula]\label{th:formula}
+Under (H1)--(H3), for $c\in\{1,\dots,8\}$ and $0\le m\le 30$,
+\begin{equation}\label{eq:V}
+  V_c(m)=\frac{4}{31\binom{30}{m}}
+  \left[(8-c)\binom{34-4c}{m}-\sum_{y=1}^{c-1}\binom{34-4y}{m}\right].
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We condition on $Y=y$. The neighbour's card is uniform over the $31$ unseen cards, so
+$\Prob(Y=y)=4/31$ if $y\ne c$ and $\Prob(Y=c)=3/31$. Given $Y=y$, the cards $Z_1,\dots,Z_m$
+are drawn uniformly without replacement from the remaining $30$.
+
+\medskip\noindent\textbf{Case 1: $y=c$.}
+After the swap everyone holds the same values. The two losing probabilities coincide and the
+contribution to $V$ is zero.
+
+\medskip\noindent\textbf{Case 2: $y>c$.}
+\emph{If we swap}, we hold $y$ and the neighbour holds $c<y$: we do not have the minimum and
+never lose. \emph{If we keep}, the neighbour holds $y>c$, so we lose if and only if no $Z_j$
+is lower than $c$. There are $4(c-1)$ cards lower than $c$, all among the remaining $30$,
+because neither our card nor the neighbour's is lower than $c$. By \eqref{eq:hyper} the
+difference between the two losing probabilities is
+\[
+  \binom{30-4(c-1)}{m}\Big/\binom{30}{m}
+  =\binom{34-4c}{m}\Big/\binom{30}{m}.
+\]
+There are $8-c$ values $y$ with $c<y\le 8$, each with probability $4/31$.
+
+\medskip\noindent\textbf{Case 3: $y<c$.}
+\emph{If we keep}, the neighbour holds $y<c$ and we never lose. \emph{If we swap}, we hold $y$
+and the neighbour holds $c>y$, so we lose if and only if no $Z_j$ is lower than $y$. There are
+$4(y-1)$ cards lower than $y$, all among the remaining $30$. The difference is therefore
+\[
+  -\binom{30-4(y-1)}{m}\Big/\binom{30}{m}
+  =-\binom{34-4y}{m}\Big/\binom{30}{m}.
+\]
+
+\medskip
+By the law of total probability, adding the contributions weighted by $\Prob(Y=y)$ gives
+\eqref{eq:V}.
+\end{proof}
+
+\subsection{The thresholds}
+
+\begin{lemma}[Monotonicity]\label{lem:mono}
+Let $a>b\ge 0$ be integers. The function $m\mapsto \binom{a}{m}/\binom{b}{m}$ is strictly
+increasing for $0\le m\le b$.
+\end{lemma}
+
+\begin{proof}
+Since $\binom{a}{m+1}=\binom{a}{m}\frac{a-m}{m+1}$, and likewise for $b$, for $0\le m<b$ the
+ratio between two consecutive values of the function is
+\[
+  \frac{\binom{a}{m+1}/\binom{b}{m+1}}{\binom{a}{m}/\binom{b}{m}}
+  =\frac{a-m}{b-m}>1. \qedhere
+\]
+\end{proof}
+
+For $c\ge 2$ and $0\le m\le 34-4c$ let
+\[
+  S_c(m)=\sum_{y=1}^{c-1}\binom{34-4y}{m}\Big/\binom{34-4c}{m}.
+\]
+
+\begin{lemma}\label{lem:criterion}
+Let $c\ge 2$. If $m\le 34-4c$, then $V_c(m)>0$ if and only if $S_c(m)<8-c$. If
+$34-4c<m\le 30$, then $V_c(m)<0$. Moreover, if $V_c(m_0)\le 0$, then $V_c(m)<0$ for every $m$
+with $m_0<m\le 30$.
+\end{lemma}
+
+\begin{proof}
+In the first case $\binom{34-4c}{m}>0$, and it is enough to divide the square bracket in
+\eqref{eq:V} by it. In the second case $\binom{34-4c}{m}=0$, while the term $y=1$ of the sum
+is $\binom{30}{m}>0$, so the bracket is negative. Finally, by Lemma~\ref{lem:mono} every term
+of $S_c$ is strictly increasing in $m$, hence so is $S_c$: if $S_c(m_0)\ge 8-c$, then
+$S_c(m)>8-c$ for $m_0<m\le 34-4c$. For larger $m$ the second case applies.
+\end{proof}
+
+\begin{theorem}[Thresholds]\label{th:thresholds}
+Under (H1)--(H3), with $2\le s\le 32$ face-down cards, passing card $c$ to the neighbour has
+gain $V>0$ exactly in the following cases:
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+$c$ & $V>0$ if and only if\\
+\midrule
+$1$ & always\\
+$2$ & $s\le 12$\\
+$3$ & $s\le 5$\\
+$4$ & $s=2$\\
+$5,6,7,8$ & never\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\begin{proof}
+Recall that $m=s-2$.
+
+\smallskip\noindent\textbf{$c=1$.} The sum in \eqref{eq:V} is empty and
+$\binom{34-4}{m}=\binom{30}{m}$, so $V_1(m)=\frac{4\cdot 7}{31}=\frac{28}{31}>0$ for every $m$.
+
+\smallskip\noindent\textbf{$c=2$.} We need $S_2(m)<6$. Cancelling factorials,
+\[
+  S_2(m)=\frac{\binom{30}{m}}{\binom{26}{m}}
+  =\frac{30\cdot 29\cdot 28\cdot 27}{(30-m)(29-m)(28-m)(27-m)}.
+\]
+The numerator is $657720$, and
+\[
+  S_2(10)=\frac{657720}{116280}\approx 5.66<6,\qquad
+  S_2(11)=\frac{657720}{93024}\approx 7.07>6.
+\]
+By Lemma~\ref{lem:criterion}, $V>0$ if and only if $m\le 10$, that is $s\le 12$.
+
+\smallskip\noindent\textbf{$c=3$.} We need $S_3(m)<5$, where
+$S_3(m)=\bigl[\binom{30}{m}+\binom{26}{m}\bigr]/\binom{22}{m}$. We have
+\[
+  S_3(3)=\frac{4060+2600}{1540}=\frac{6660}{1540}\approx 4.32<5,\qquad
+  S_3(4)=\frac{27405+14950}{7315}=\frac{42355}{7315}\approx 5.79>5.
+\]
+So $V>0$ if and only if $m\le 3$, that is $s\le 5$.
+
+\smallskip\noindent\textbf{$c=4$.} We need $S_4(m)<4$. We have $S_4(0)=3<4$ and
+$S_4(1)=\frac{30+26+22}{18}=\frac{78}{18}\approx 4.33>4$. So $V>0$ only for $m=0$, that is
+$s=2$.
+
+\smallskip\noindent\textbf{$c\ge 5$.} Each of the $c-1$ terms of $S_c(m)$ is at least $1$,
+because $34-4y>34-4c$. Hence $S_c(m)\ge c-1\ge 4>3\ge 8-c$ when $m\le 34-4c$. For the other
+$m$ the second case of Lemma~\ref{lem:criterion} applies. In every case $V<0$.
+\end{proof}
+
+\begin{corollary}\label{cor:three}
+Swapping with the neighbour has positive expected value for \emph{every} card $c\le 3$ if and
+only if at most $5$ cards are face down, including your own.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{th:thresholds} the three conditions for $c=1,2,3$ are, respectively: none,
+$s\le 12$ and $s\le 5$. They all hold if and only if $s\le 5$.
+\end{proof}
+
+\begin{remark}
+So the statement ``with a card $\le 3$ you should always swap'' is false without a bound on
+$s$. The idea is this: with many opponents, someone probably holds a $1$ or a $2$. Our $3$ is
+then almost safe, and swapping it only adds the risk of receiving exactly that card.
+\end{remark}
+
+The values of $V$ in percentage points, from \eqref{eq:V}, are:
+\begin{center}
+\begin{tabular}{crrrrr}
+\toprule
+$c$ & $s=2$ & $s=3$ & $s=4$ & $s=5$ & $s=6$\\
+\midrule
+\tabinput{generated/neighbour_en}\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Swapping with the deck}
+
+Suppose now that we are the last face-down player, with $k=s-1\ge 1$ face-down opponents who
+have not swapped. We may discard our card and draw one from the deck. We add one assumption.
+\begin{enumerate}
+  \item[(H4)] If the drawn card is a figure, the swap fails and we keep our card.
+\end{enumerate}
+
+Let $M=\min(Z_1,\dots,Z_k)$ be the opponents' minimum. The deck contains $N=31-k$ normal cards
+and some number $F$ of figures. Let $\rho=N/(N+F)$ be the probability of drawing a normal card;
+we assume $N\ge 1$, so that $\rho>0$.
+
+\begin{proposition}\label{prop:deck}
+Let $Y$ be the value of the drawn card, conditional on it being normal. Then
+\begin{equation}\label{eq:dec}
+  V=\rho\,\bigl[\Prob(c\le M<Y)-\Prob(Y\le M<c)\bigr].
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+If we draw a figure nothing changes and the contribution is $0$. Otherwise, if we keep we lose
+when $M\ge c$, and if we swap we lose when $M\ge Y$, because card $c$ leaves the game. The
+difference between the two indicator functions is
+\[
+  \mathbf 1_{\{M\ge c\}}-\mathbf 1_{\{M\ge Y\}}
+  =\mathbf 1_{\{c\le M<Y\}}-\mathbf 1_{\{Y\le M<c\}},
+\]
+as one checks in the four possible cases (both true, both false, only the first true, only the
+second true). Taking expectations concludes the proof.
+\end{proof}
+
+Unlike in the swap with the neighbour, here card $c$ leaves the game. Drawing a card higher
+than $c$ is therefore not enough: it must also be higher than $M$.
+
+\begin{theorem}[Deck formula]\label{th:deck}
+Under (H1)--(H4),
+\begin{equation}\label{eq:deck}
+\begin{split}
+  V=\frac{4\rho}{31\binom{30}{k}}\Biggl[
+  &\sum_{y=c+1}^{8}\left(\binom{34-4c}{k}-\binom{35-4y}{k}\right)\\
+  &-\sum_{y=1}^{c-1}\left(\binom{34-4y}{k}-\binom{35-4c}{k}\right)\Biggr].
+\end{split}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Conditional on drawing a normal card, $Y$ is uniform over the $31$ unseen cards. Given $Y=y$,
+the $Z_j$ are $k$ cards drawn from the remaining $30$. If $y=c$, both events in \eqref{eq:dec}
+are empty.
+
+\medskip\noindent\textbf{Case $y>c$.} Only the first event matters, and
+$\Prob(c\le M<y)=\Prob(M\ge c)-\Prob(M\ge y)$. Among the remaining $30$ cards:
+\begin{itemize}
+  \item $4(c-1)$ are lower than $c$, so $\Prob(M\ge c)=\binom{34-4c}{k}/\binom{30}{k}$;
+  \item $4(y-1)-1$ are lower than $y$, because one of them is our card $c$. So
+    $\Prob(M\ge y)=\binom{30-4(y-1)+1}{k}/\binom{30}{k}=\binom{35-4y}{k}/\binom{30}{k}$.
+\end{itemize}
+
+\medskip\noindent\textbf{Case $y<c$.} Only the second event matters, and
+$\Prob(y\le M<c)=\Prob(M\ge y)-\Prob(M\ge c)$. Among the remaining $30$ cards:
+\begin{itemize}
+  \item $4(y-1)$ are lower than $y$, so $\Prob(M\ge y)=\binom{34-4y}{k}/\binom{30}{k}$;
+  \item $4(c-1)-1$ are lower than $c$, because one of them is the drawn card $y$. So
+    $\Prob(M\ge c)=\binom{35-4c}{k}/\binom{30}{k}$.
+\end{itemize}
+
+Each value $y\ne c$ has probability $4/31$; adding up gives \eqref{eq:deck}.
+\end{proof}
+
+The sign of $V$ does not depend on $\rho$, hence not on how many figures are left in the deck.
+
+\begin{corollary}\label{cor:deck}
+Under (H1)--(H4), for $1\le k\le 9$ drawing has gain $V>0$ if and only if
+\[
+  c\le 4 \ \text{ for } k=1,\qquad
+  c\le 3 \ \text{ for } 2\le k\le 4,\qquad
+  c\le 2 \ \text{ for } 5\le k\le 9.
+\]
+\end{corollary}
+
+\begin{proof}
+There are finitely many cases, and the sign is that of the square bracket in \eqref{eq:deck},
+which is an integer: it is enough to compute it for $1\le c\le 8$ and $1\le k\le 9$. The table
+shows $V/\rho$ in percentage points.
+\begin{center}
+\small
+\begin{tabular}{crrrrrrrrr}
+\toprule
+$c$ & $k=1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$\\
+\midrule
+\tabinput{generated/deck_en}\bottomrule
+\end{tabular}
+\end{center}
+Every sign is the one claimed.
+\end{proof}
+
+\section{Variant with hidden figures}
+
+Consider the version in which figures stay face down: the king blocks the swap, while the
+knight is swapped like any other card. Assumptions (H2) and (H3) still hold. Let $n\ge 2$ be
+the number of players, $m=n-2$ and $c\in\{1,\dots,9\}$.
+
+\begin{theorem}\label{th:variant}
+In this variant, for $0\le m\le 38$,
+\[
+  V_c(m)=\frac{4}{39\binom{38}{m}}
+  \left[(9-c)\binom{42-4c}{m}-\sum_{y=1}^{c-1}\binom{42-4y}{m}\right].
+\]
+The gain is always positive for $c=1$, positive if and only if $n\le 16$ for $c=2$, if and only
+if $n\le 7$ for $c=3$, if and only if $n\le 3$ for $c=4$, and never for $c\ge 5$.
+\end{theorem}
+
+\begin{proof}
+The neighbour's card $Y$ is uniform over the $39$ unseen cards and the other $m$ cards are
+drawn from the remaining $38$. If $Y=10$ the swap is blocked, and if $Y=c$ the values do not
+change: in both cases the contribution is zero. If $c<Y\le 9$ (there are $9-c$ such values) or
+$Y<c$, we repeat Cases 2 and 3 of Theorem~\ref{th:formula} with $38$ in place of $30$ and
+obtain $\binom{38-4(c-1)}{m}=\binom{42-4c}{m}$ and $\binom{38-4(y-1)}{m}=\binom{42-4y}{m}$.
+
+For the thresholds, as in Lemma~\ref{lem:criterion}, for $c\ge2$ and $m\le 42-4c$ we have $V>0$
+if and only if
+$\widetilde S_c(m)=\sum_{y<c}\binom{42-4y}{m}/\binom{42-4c}{m}<9-c$, with $\widetilde S_c$
+strictly increasing; for $m>42-4c$ we have $V<0$.
+\begin{itemize}
+  \item $c=1$: the sum is empty and $V=32/39>0$.
+  \item $c=2$: we need $\widetilde S_2(m)<7$, with
+    $\widetilde S_2(m)=\frac{38\cdot37\cdot36\cdot35}{(38-m)(37-m)(36-m)(35-m)}$. We have
+    $\widetilde S_2(14)=\frac{1771560}{255024}\approx 6.95<7$ and
+    $\widetilde S_2(15)=\frac{1771560}{212520}\approx 8.34>7$. So $m\le 14$, that is $n\le 16$.
+  \item $c=3$: we need $\widetilde S_3(m)<6$. We have
+    $\widetilde S_3(5)=\frac{501942+278256}{142506}\approx 5.47<6$ and
+    $\widetilde S_3(6)=\frac{2760681+1344904}{593775}\approx 6.91>6$. So $m\le 5$, that is
+    $n\le 7$.
+  \item $c=4$: we need $\widetilde S_4(m)<5$. We have
+    $\widetilde S_4(1)=\frac{38+34+30}{26}\approx 3.92<5$ and
+    $\widetilde S_4(2)=\frac{703+561+435}{325}\approx 5.23>5$. So $m\le 1$, that is $n\le 3$.
+  \item $c\ge 5$: $\widetilde S_c(m)\ge c-1\ge 4\ge 9-c$, so $V\le 0$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{When the others swap too}\label{sec:num}
+
+We now drop assumption (H3): every player may swap when their turn comes. We keep (H1), (H2)
+and (H4). Each player's choice now depends on the others', so we need game theory.
+
+\paragraph{The game.} The face-down players $1,\dots,s$ act in order; $F$ is the number of
+figures left in the deck. When acting, a player knows the card in hand, who has already
+swapped and, if the previous player swapped with them, the card they gave away. A
+\emph{strategy} assigns a choice, keep or swap, to each such situation. Everybody wants to
+minimise their own probability of losing a life in the round. A profile of strategies is a \emph{Nash
+equilibrium} if nobody can lower their own losing probability by changing only their own
+strategy.
+
+\begin{proposition}\label{prop:safe}
+If the previous player handed us a card higher than the one they took, we never lose the life
+if we keep it.
+\end{proposition}
+\begin{proof}
+The previous player has already acted, so their card no longer changes, and it is lower than
+ours. If we keep, our card is not the minimum.
+\end{proof}
+
+\begin{theorem}[Computer-verified]\label{th:eq}
+For every $s\in\{3,\dots,8\}$ and $F\in\{4,\dots,8\}$ there is a Nash equilibrium in which
+nobody randomises. In this equilibrium:
+\begin{itemize}
+\item if nobody has swapped yet, a player swaps any card lower than or equal to the threshold
+in the table (values for $F=8$);
+\item a player who received a card lower than or equal to the one given away swaps, and one who
+received a higher card keeps it.
+\end{itemize}
+\begin{center}
+\begin{tabular}{ccccccccc}
+\toprule
+$s$ & 1st & 2nd & 3rd & 4th & 5th & 6th & 7th & 8th\\
+\midrule
+\tabinput{generated/thresholds}\bottomrule
+\end{tabular}
+\end{center}
+The row $s=2$ refers to the mixed case described below. The thresholds are the same for every $F$ considered, except that for $s=8$ and $F\le5$ the 2nd
+player moves up to $3$ and the 7th to $4$.
+\end{theorem}
+
+\begin{proof}[Verification]
+Once the strategies are fixed, each player's losing probability is a finite sum over all ordered
+deals of the $s$ face-down cards (at most $8^s$ sequences of values, each counted with its
+multiplicity) and over all cards that can be drawn from the deck. Multiplied by the number of
+cases, each sum is an \emph{integer}. For every player and every situation that occurs with
+positive probability, the program computes the two integers corresponding to keeping and
+swapping, with the others' strategies fixed. In every case the stated choice has the lower or
+equal value. Since each player acts only once, no deviation, even in several situations at
+once, can lower that player's losing probability: the gain from deviating is exactly $0$. The
+code is in \texttt{src/cucu/equilibrium.py}.
+\end{proof}
+
+\paragraph{How it is found.} We start from an arbitrary threshold and replace each player's
+strategy in turn with their best response, until nobody changes. The verification does not
+depend on how the profile was found.
+
+\paragraph{Two face-down cards.} For $s=2$ the procedure does not stop: any fixed choice can be
+exploited by the other player. For $F=8$ there is an equilibrium in which the first player swaps
+$1$--$4$ and swaps a $5$ with probability $\frac9{19}$; the second player, if the first kept,
+draws with $1$--$5$ and draws with a $6$ with probability $\frac1{16}$. With the $5$ and with
+the $6$ the two choices are exactly even, and here too the gain from deviating is $0$.
+
+\paragraph{If somebody else has already swapped.} A player who acts after a swap that did not
+involve them almost always swaps only a $1$ or a $2$. The exceptions are the cases with two
+separate chains of swaps, which appear from $s=5$, and almost all cases with $s=8$: there only
+a $1$ is swapped.
+
+\paragraph{Losing probabilities.} In percentage points, at equilibrium and with $F=8$:
+\begin{center}\small
+\begin{tabular}{crrrrrrrr}
+\toprule
+$s$ & 1st & 2nd & 3rd & 4th & 5th & 6th & 7th & 8th\\
+\midrule
+\tabinput{generated/loss_en}\bottomrule
+\end{tabular}
+\end{center}
+The last player is most at risk, because the others' low cards get passed along to them. An
+independent simulation, which shuffles and deals the cards, confirms these values for $s$ from
+$3$ to $6$.
+
+\paragraph{Limits.} The equilibrium is not proved to be unique, although different starting
+thresholds led to the same one in the cases we tried. Against weak players, better strategies
+may exist. We consider one round at a time and ignore the number of lives left. Situations that
+never occur in equilibrium have not been optimised.
+
+\begin{thebibliography}{9}
+\bibitem{cuckoo} \emph{Optimal Decision Strategies for the Generalized Cuckoo Card Game},
+preprint, TechRxiv, \href{https://www.techrxiv.org/doi/10.36227/techrxiv.21938495}{doi:10.36227/techrxiv.21938495}.
+\end{thebibliography}
+
+\end{document}

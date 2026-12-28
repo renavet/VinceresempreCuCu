@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="{{root}}assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{root}}assets/style.css">
+</head>
+<body>
+<header>
+  <a class="lang" href="{{other_url}}" lang="{{other_lang}}" hreflang="{{other_lang}}">{{other_name}}</a>
+  <h1>{{h1}}</h1>
+  <p class="soft">{{lead}}</p>
+</header>
+<main>
+  <div id="calc" hidden>
+    <div class="step">
+      <div class="head"><h2 id="l-seat">{{q_seat}}</h2><div class="count"><button type="button" id="less" aria-label="{{fewer}}">−</button><output id="count"></output><button type="button" id="more" aria-label="{{more}}">+</button></div></div>
+      <div class="cards" id="in-seat" role="group" aria-labelledby="l-seat"></div>
+      <p class="soft small">{{q_seat_hint}}</p>
+    </div>
+    <div class="step">
+      <h2 id="l-card">{{q_card}}</h2>
+      <div class="cards" id="in-card" role="group" aria-labelledby="l-card"></div>
+    </div>
+    <div class="step" id="f-any">
+      <label class="check"><input type="checkbox" id="any"> {{q_any}}</label>
+      <div id="f-swapped" hidden>
+        <div class="pair"><span id="l-who">{{q_who}}</span><div class="seg" id="in-swapped" role="group" aria-labelledby="l-who"></div></div>
+        <div class="pair" id="f-gave"><span id="l-gave">{{q_gave}}</span><div class="seg" id="in-gave" role="group" aria-labelledby="l-gave"></div></div>
+      </div>
+    </div>
+    <div class="answer" id="answer" aria-live="polite"></div>
+  </div>
+  <noscript><p>{{noscript}}</p></noscript>
+
+  <section>
+    <h2>{{rules_h}}</h2>
+    <dl>
+      <div><dt>{{r1a}}</dt><dd>{{keep}}</dd></div>
+      <div><dt>{{r2a}}</dt><dd>{{swap}}</dd></div>
+      <div><dt>{{r3a}}</dt><dd>{{r3b}}</dd></div>
+      <div><dt>{{r4a}}</dt><dd>{{r4b}}</dd></div>
+    </dl>
+    {{threshold_table}}
+    <p class="soft small">{{thr_note}}</p>
+  </section>
+
+  <section class="more">
+    <details id="d-charts"><summary>{{charts_h}}</summary>
+      <p>{{charts_p}}</p>
+      <div class="pair"><span id="l-chart">{{q_cards}}</span><div class="seg" id="in-chart-s" role="group" aria-labelledby="l-chart"></div></div>
+      <figure><figcaption><b>{{heat_h}}</b> {{heat_p}}</figcaption><div class="scroll" id="heat"></div></figure>
+      <figure><figcaption><b>{{seat_h}}</b> {{seat_p}}</figcaption><div id="bars"></div></figure>
+      <figure><figcaption><b>{{line_h}}</b> {{line_p}}</figcaption><div id="lines"></div>
+        <details class="inner"><summary>{{show_table}}</summary><div class="scroll" id="lines-table"></div></details></figure>
+    </details>
+    <details><summary>{{how_h}}</summary>{{how_html}}</details>
+    <details><summary>{{rules2_h}}</summary>{{rules2_html}}</details>
+    <details><summary>{{prior_h}}</summary>{{prior_html}}</details>
+  </section>
+</main>
+<footer><p><a href="{{root}}{{pdf}}">{{pdf_label}}</a><a id="repo" hidden>{{repo_label}}</a><a href="{{root}}data/cucu.json">{{data_label}}</a></p><p class="soft small">{{footer}}</p></footer>
+<script>window.T={{js_strings}}</script>
+<script src="{{root}}assets/data.js"></script>
+<script src="{{root}}assets/app.js"></script>
+</body>
+</html>
