@@ -55,9 +55,6 @@ python scripts/build_site.py    # sito in dist/
 | `data/cucu.json` | unica fonte dei numeri di sito, grafici e PDF |
 | `site/`, `paper/` | sito e articoli, in italiano e in inglese |
 
-## Pubblicare il sito
-
-Carica il repository su GitHub con il ramo `main`, poi scegli **GitHub Actions** come sorgente in *Settings, Pages*. A ogni push partono i test e, se passano, il sito si aggiorna.
 
 ## Lavori precedenti
 
@@ -65,4 +62,4 @@ Il gioco è già stato studiato, con altre ipotesi, in [Optimal Decision Strateg
 
 ## Crediti e licenze
 
-Testi, codice e calcoli sviluppati con l'aiuto di Claude, un'intelligenza artificiale. Codice MIT, testi CC BY 4.0.
+Testi, codice e calcoli sviluppati con l'aiuto di Claude Opus 5.5 .
